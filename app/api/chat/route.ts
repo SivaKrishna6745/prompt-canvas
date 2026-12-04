@@ -1,5 +1,12 @@
 import { google } from '@ai-sdk/google';
-import { convertToModelMessages, createUIMessageStreamResponse, streamText, tool, toUIMessageStream } from 'ai';
+import {
+    convertToModelMessages,
+    createUIMessageStreamResponse,
+    stepCountIs,
+    streamText,
+    tool,
+    toUIMessageStream,
+} from 'ai';
 import { z } from 'zod';
 
 export async function POST(req: Request) {
@@ -27,6 +34,7 @@ export async function POST(req: Request) {
                 },
             }),
         },
+        stopWhen: stepCountIs(3),
         onError({ error }) {
             console.error('Stream error:', error); // Logs the actual cause in your terminal
         },
