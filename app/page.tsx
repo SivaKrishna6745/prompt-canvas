@@ -3,13 +3,21 @@
 import { UIMessage, useChat } from '@ai-sdk/react';
 import { useEffect, useRef, useState } from 'react';
 import ChartCard from './components/ChartCard';
-import { ChartCardProps } from './types/tools';
+import { ChartCardProps, ComparisonTableProps } from './types/tools';
 import { SendHorizonal } from 'lucide-react';
 import { UIDataTypes } from 'ai';
 import Markdown from 'react-markdown';
 import Header from './components/Header';
+import ComparisonTable from './components/ComparisonTable';
 
-type myUIMessage = UIMessage<unknown, UIDataTypes, { renderChart: { input: ChartCardProps; output: ChartCardProps } }>;
+type myUIMessage = UIMessage<
+    unknown,
+    UIDataTypes,
+    {
+        renderChart: { input: ChartCardProps; output: ChartCardProps };
+        renderComparisonTable: { input: ComparisonTableProps; output: ComparisonTableProps };
+    }
+>;
 
 const defaultPrompts = [
     { id: 1, text: 'Compare Q1 to Q4 cloud spend' },
@@ -41,7 +49,7 @@ export default function Home() {
             <Header onNewChat={() => setMessages([])} />
 
             {/* main */}
-            <div className="max-w-4xl mx-auto min-h-screen flex flex-col justify-between p-6">
+            <div className="max-w-4xl w-full mx-auto min-h-screen flex flex-col justify-between p-6">
                 {/* messages */}
                 {messages.length === 0 ? (
                     <div className="flex flex-col gap-8">
@@ -145,6 +153,37 @@ export default function Home() {
                                                     </div>
                                                 );
                                         }
+                                    case 'tool-renderComparisonTable':
+                                        switch (part.state) {
+                                            case 'input-streaming':
+                                            case 'input-available':
+                                                return (
+                                                    <div
+                                                        key={`${message.id}-${index}`}
+                                                        className="animate-pulse bg-slate-900 border border-slate-800 rounded-2xl h-72 w-full"
+                                                    ></div>
+                                                );
+                                            case 'output-available':
+                                                return (
+                                                    <div key={`${message.id}-${index}`}>
+                                                        <ComparisonTable
+                                                            title={part.output.title}
+                                                            summary={part.output.summary}
+                                                            columns={part.output.columns}
+                                                            rows={part.output.rows}
+                                                        />
+                                                    </div>
+                                                );
+                                            case 'output-error':
+                                                return (
+                                                    <div
+                                                        key={`${message.id}-${index}`}
+                                                        className="text-red-500 text-sm p-2"
+                                                    >
+                                                        Some error occurred, please try later
+                                                    </div>
+                                                );
+                                        }
                                 }
                             }),
                         )}
@@ -153,20 +192,24 @@ export default function Home() {
                     </div>
                 )}
                 {/* form */}
-                <form onSubmit={handleSubmit} className="flex gap-2 md:gap-4 justify-center items-center">
-                    <div className="relative w-full">
+                <form onSubmit={handleSubmit} className="flex gap-2 md:gap-4 justify-center items-center w-full">
+                    <div className="relative w-full group">
                         <input
                             placeholder="Ask me anything..."
                             value={inputMsg}
                             onChange={(e) => setInputMsg(e.target.value)}
-                            className="border border-gray-200 rounded-full px-3 py-4 text-white resize-none outline-none w-full"
+                            className="w-full bg-zinc-900/90 backdrop-blur-md border border-zinc-700/80 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-full pl-6 pr-14 py-4 text-zinc-100 placeholder:text-zinc-400 shadow-lg outline-none transition-all duration-200"
                         />
                         <button
                             type="submit"
-                            className={`absolute right-3 top-1/2 -translate-y-1/2 p-2 ${status === 'streaming' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} bg-blue-500 rounded-full hover:bg-blue-500/80 duration-200 transition-all`}
-                            disabled={status !== 'ready'}
+                            disabled={status !== 'ready' || !inputMsg.trim()}
+                            className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-2.5 rounded-full flex items-center justify-center transition-all duration-200 ${
+                                status !== 'ready' || !inputMsg.trim()
+                                    ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                                    : 'bg-blue-600 text-white hover:bg-blue-500 active:scale-95 shadow-md shadow-blue-500/25 cursor-pointer'
+                            }`}
                         >
-                            <SendHorizonal size={20} />
+                            <SendHorizonal size={18} />
                         </button>
                     </div>
                 </form>

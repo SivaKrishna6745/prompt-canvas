@@ -13,12 +13,13 @@ export async function POST(req: Request) {
     const { messages } = await req.json();
 
     const result = streamText({
-        model: google('gemini-3.5-flash-lite'),
-        system: 'You are a financial and data analytics assistant. Whenever the user asks for comparisons, trends, or breakdowns, always call the renderChart tool with realistic data.',
+        model: google('gemini-3.8-flash'),
+        system: "You are a financial and data analytics assistant. Use your UI rendering tools when visual or structured formats improve clarity, generating realistic illustrative data when exact figures aren't provided. After calling a render tool, provide only a brief 1-2 sentence commentary—do not duplicate the chart or table data in markdown.",
         messages: await convertToModelMessages(messages),
         tools: {
             renderChart: tool({
-                description: 'Render an interactive bar chart for financial or metric comparisons.',
+                description:
+                    'Render an interactive bar chart. Use ONLY for numeric metrics, financial figures, time-series trends, or quantitative breakdowns.',
                 inputSchema: z.object({
                     title: z.string().describe('Title of the chart'),
                     summary: z.string().describe('A brief 1-sentence takeaway insight'),
@@ -29,10 +30,26 @@ export async function POST(req: Request) {
                         }),
                     ),
                 }),
-                execute: async (params) => {
-                    return params;
-                },
+                execute: async (params) => params,
             }),
+            renderComparisonTable: tool({
+                description:
+                    'Render a structured side-by-side comparison table. Use ONLY for qualitative or feature-by-feature comparisons between technologies, concepts, or options.',
+                inputSchema: z.object({
+                    title: z.string().describe('Title of the comparison'),
+                    summary: z.string().describe('Brief 1-sentence takeaway insight'),
+                    columns: z
+                        .array(z.string())
+                        .describe('Table column headers, e.g., ["Feature", "Gen AI", "Agentic AI"]'),
+                    rows: z
+                        .array(z.array(z.string()))
+                        .describe(
+                            'Table rows matching the exact length of columns, e.g., [["Autonomy", "Reactive", "Goal-driven"]]',
+                        ),
+                }),
+                execute: async (params) => params,
+            }),
+            // google_search: google.tools.googleSearch({}),
         },
         stopWhen: stepCountIs(3),
         onError({ error }) {

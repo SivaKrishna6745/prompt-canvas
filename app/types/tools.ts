@@ -8,3 +8,10 @@ export interface ChartCardProps {
     summary: string;
     data: Data[];
 }
+
+export interface ComparisonTableProps {
+    title: string;
+    summary: string;
+    columns: string[];
+    rows: string[][];
+}
