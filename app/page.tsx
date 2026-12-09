@@ -3,12 +3,13 @@
 import { UIMessage, useChat } from '@ai-sdk/react';
 import { useEffect, useRef, useState } from 'react';
 import ChartCard from './components/ChartCard';
-import { ChartCardProps, ComparisonTableProps } from './types/tools';
+import { ChartCardProps, ComparisonTableProps, KPIGridProps } from './types/tools';
 import { SendHorizonal } from 'lucide-react';
 import { UIDataTypes } from 'ai';
 import Markdown from 'react-markdown';
 import Header from './components/Header';
 import ComparisonTable from './components/ComparisonTable';
+import KPIGrid from './components/KPIGrid';
 
 type myUIMessage = UIMessage<
     unknown,
@@ -16,6 +17,7 @@ type myUIMessage = UIMessage<
     {
         renderChart: { input: ChartCardProps; output: ChartCardProps };
         renderComparisonTable: { input: ComparisonTableProps; output: ComparisonTableProps };
+        renderKPIGrid: { input: KPIGridProps; output: KPIGridProps };
     }
 >;
 
@@ -171,6 +173,36 @@ export default function Home() {
                                                             summary={part.output.summary}
                                                             columns={part.output.columns}
                                                             rows={part.output.rows}
+                                                        />
+                                                    </div>
+                                                );
+                                            case 'output-error':
+                                                return (
+                                                    <div
+                                                        key={`${message.id}-${index}`}
+                                                        className="text-red-500 text-sm p-2"
+                                                    >
+                                                        Some error occurred, please try later
+                                                    </div>
+                                                );
+                                        }
+                                    case 'tool-renderKPIGrid':
+                                        switch (part.state) {
+                                            case 'input-streaming':
+                                            case 'input-available':
+                                                return (
+                                                    <div
+                                                        key={`${message.id}-${index}`}
+                                                        className="animate-pulse bg-slate-900 border border-slate-800 rounded-2xl h-72 w-full"
+                                                    ></div>
+                                                );
+                                            case 'output-available':
+                                                return (
+                                                    <div key={`${message.id}-${index}`}>
+                                                        <KPIGrid
+                                                            title={part.output.title}
+                                                            summary={part.output.summary}
+                                                            metrics={part.output.metrics}
                                                         />
                                                     </div>
                                                 );

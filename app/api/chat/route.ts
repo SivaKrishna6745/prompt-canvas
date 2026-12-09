@@ -49,8 +49,26 @@ export async function POST(req: Request) {
                 }),
                 execute: async (params) => params,
             }),
+            renderKPIGrid: tool({
+                description:
+                    'Render a grid of 3 to 4 executive KPI metric cards with current values, percentage changes, and trend direction for high-level summaries or health checks',
+                inputSchema: z.object({
+                    title: z.string().describe('Title of the grid'),
+                    summary: z.string().describe('Brief 1-sentence takeaway insight'),
+                    metrics: z.array(
+                        z.object({
+                            label: z.string(),
+                            value: z.string(),
+                            change: z.string(),
+                            trend: z.enum(['up', 'down', 'neutral']),
+                        }),
+                    ),
+                }),
+                execute: async (params) => params,
+            }),
             // google_search: google.tools.googleSearch({}),
         },
+        providerOptions: { google: { thinkingConfig: { thinkingLevel: 'low' } } },
         stopWhen: stepCountIs(3),
         onError({ error }) {
             console.error('Stream error:', error); // Logs the actual cause in your terminal
