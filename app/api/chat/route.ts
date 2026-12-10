@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const { messages } = await req.json();
 
     const result = streamText({
-        model: google('gemini-3.8-flash'),
+        model: google('gemini-3.5-flash'),
         system: "You are a financial and data analytics assistant. Use your UI rendering tools when visual or structured formats improve clarity, generating realistic illustrative data when exact figures aren't provided. After calling a render tool, provide only a brief 1-2 sentence commentary—do not duplicate the chart or table data in markdown.",
         messages: await convertToModelMessages(messages),
         tools: {
@@ -29,23 +29,25 @@ export async function POST(req: Request) {
                             value: z.number().describe('Numeric value for the bar'),
                         }),
                     ),
+					followups: z.array(z.string()).max(3).describe('2 to 3 short, actionable follow-up questions the user might ask next based on this data'),
                 }),
                 execute: async (params) => params,
             }),
             renderComparisonTable: tool({
-                description:
-                    'Render a structured side-by-side comparison table. Use ONLY for qualitative or feature-by-feature comparisons between technologies, concepts, or options.',
+				description:
+				'Render a structured side-by-side comparison table. Use ONLY for qualitative or feature-by-feature comparisons between technologies, concepts, or options.',
                 inputSchema: z.object({
                     title: z.string().describe('Title of the comparison'),
                     summary: z.string().describe('Brief 1-sentence takeaway insight'),
                     columns: z
-                        .array(z.string())
-                        .describe('Table column headers, e.g., ["Feature", "Gen AI", "Agentic AI"]'),
+					.array(z.string())
+					.describe('Table column headers, e.g., ["Feature", "Gen AI", "Agentic AI"]'),
                     rows: z
-                        .array(z.array(z.string()))
-                        .describe(
-                            'Table rows matching the exact length of columns, e.g., [["Autonomy", "Reactive", "Goal-driven"]]',
-                        ),
+					.array(z.array(z.string())).min(3)
+					.describe(
+						'At least 3 comparison table rows matching the exact length of columns, e.g., [["Autonomy", "Reactive", "Goal-driven"]]',
+					),
+					followups: z.array(z.string()).max(3).describe('2 to 3 short, actionable follow-up questions the user might ask next based on this data'),
                 }),
                 execute: async (params) => params,
             }),
@@ -63,6 +65,7 @@ export async function POST(req: Request) {
                             trend: z.enum(['up', 'down', 'neutral']),
                         }),
                     ),
+					followups: z.array(z.string()).max(3).describe('2 to 3 short, actionable follow-up questions the user might ask next based on this data'),
                 }),
                 execute: async (params) => params,
             }),

@@ -16,17 +16,20 @@ export interface ChartCardProps {
     title: string;
     summary: string;
     data: Data[];
+	followups?: string[];
 }
 
 export interface ComparisonTableProps {
-    title: string;
+	title: string;
     summary: string;
     columns: string[];
     rows: string[][];
+	followups?: string[];
 }
 
 export interface KPIGridProps {
-    title: string;
+	title: string;
     summary: string;
     metrics: Metric[];
+	followups?: string[];
 }
