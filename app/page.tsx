@@ -28,7 +28,7 @@ const defaultPrompts = [
 ];
 
 export default function Home() {
-    const { messages, sendMessage, status, setMessages } = useChat<myUIMessage>();
+    const { messages, sendMessage, status, setMessages, stop } = useChat<myUIMessage>();
     const [inputMsg, setInputMsg] = useState('');
     const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -45,10 +45,16 @@ export default function Home() {
         setInputMsg('');
     };
 
+	const handleNewChat = () => {
+		stop();
+		setMessages([]);
+		setInputMsg('');
+	}
+
     return (
         <div className="flex">
             {/* header */}
-            <Header onNewChat={() => setMessages([])} />
+            <Header onNewChat={handleNewChat} />
 
             {/* main */}
             <div className="max-w-4xl w-full mx-auto min-h-screen flex flex-col justify-between p-6">
