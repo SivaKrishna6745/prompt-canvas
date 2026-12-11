@@ -20,12 +20,12 @@ jobs:
         with:
           node-version: 20
           cache: 'npm'
-        
+
       - name: Install dependencies
         run: npm ci
-      
-      - name: Run ESLink
+
+      - name: Run ESLint
         run: npm run lint
-      
-      - name: Run Typescript typecheck
+
+      - name: Run TypeScript typecheck
         run: npm run typecheck
