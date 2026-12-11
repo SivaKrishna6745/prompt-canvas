@@ -2,7 +2,7 @@
 
 > An AI-powered Next.js workspace where natural-language prompts dynamically orchestrate and stream interactive React components (charts, comparison matrices, and KPI grids) instead of plain text.
 
-[Live Demo]() 🚀
+[Live Demo](https://prompt-canvas-eta.vercel.app/) 🚀
 
 ### Screenshots
 
