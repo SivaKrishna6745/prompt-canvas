@@ -13,16 +13,19 @@ jobs:
 
     steps:
       - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
-        
+
       - name: Install dependencies
         run: npm ci
-      
-      - name: Run ESLink
+
+      - name: Run ESLint
         run: npm run lint
-      
-      - name: Run Typescript typecheck
+
+      - name: Run TypeScript typecheck
         run: npm run typecheck
