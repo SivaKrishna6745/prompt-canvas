@@ -93,7 +93,6 @@ export default function Home() {
 							let followUps: string[] | undefined = [];
 
 							return <React.Fragment key={`${message.id}-${msgIndex}`}>{message.parts.map((part, index) => {
-								const showFollowUps = isDoneStreaming && index === lastToolIndex;
 
 								switch (part.type) {
 									case 'text':
@@ -245,7 +244,7 @@ export default function Home() {
 										}
 								}
 							})}
-							<FollowUpChips followUps={followUps} onSelect={(prompt) => sendMessage({text: prompt})} />
+							{isDoneStreaming && followUps.length  > 0 && <FollowUpChips followUps={followUps} onSelect={(prompt) => sendMessage({text: prompt})} />}
  							</React.Fragment>
 						})}
 						{status === 'submitted' && (
