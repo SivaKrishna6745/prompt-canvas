@@ -8,7 +8,7 @@ import {
 	ComparisonTableProps,
 	KPIGridProps,
 } from './types/tools';
-import { SendHorizonal, TriangleAlert } from 'lucide-react';
+import { Check, Copy, SendHorizonal, TriangleAlert } from 'lucide-react';
 import { UIDataTypes } from 'ai';
 import Markdown from 'react-markdown';
 import Header from './components/Header';
@@ -41,6 +41,8 @@ export default function Home() {
 	const isLoading = status === 'submitted' || status === 'streaming';
 	const [inputMsg, setInputMsg] = useState('');
 	const bottomRef = useRef<HTMLDivElement>(null);
+	const [copiedId, setCopiedId] = useState<string | null>(null);
+	const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
 		bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -60,6 +62,19 @@ export default function Home() {
 		setMessages([]);
 		setInputMsg('');
 	};
+
+	const handleCopy = (id: string, text: string) => {
+		setCopiedId(id);
+		navigator.clipboard.writeText(text);
+
+		if (copyTimeoutRef.current) {
+			clearTimeout(copyTimeoutRef.current);
+		}
+
+		copyTimeoutRef.current = setTimeout(() => {
+			setCopiedId(null);
+		}, 1000);
+	}
 
 	return (
 		<div className="flex">
@@ -104,8 +119,22 @@ export default function Home() {
 										return (
 											<div key={`${message.id}-${index}-${index}`}>
 												{message.role === 'user' ? (
-													<div className="ml-auto max-w-md bg-blue-600 text-white rounded-br-sm px-4 py-3 p-2 rounded-2xl w-fit">
-														{part.text}
+													<div className="group ml-auto flex items-center gap-2 w-fit">
+														{copiedId ? (
+															<Check
+																aria-label="Copied Prompt"
+																className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+															/>
+														) : (
+															<Copy
+																aria-label="Copy Prompt"
+																className="opacity-0 cursor-pointer focus-visible:opacity-100 group-hover:opacity-100"
+																onClick={() => handleCopy(message.id, part.text)}
+															/>
+														)}
+														<div className="ml-auto max-w-md bg-blue-600 text-white rounded-br-sm px-4 py-3 p-2 rounded-2xl w-fit">
+															{part.text}
+														</div>
 													</div>
 												) : (
 													<div className="mr-auto max-w-2xl bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-sm px-4 py-3 rounded-2xl w-fit">
