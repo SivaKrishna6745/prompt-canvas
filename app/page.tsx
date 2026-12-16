@@ -8,7 +8,7 @@ import {
 	ComparisonTableProps,
 	KPIGridProps,
 } from './types/tools';
-import { SendHorizonal, TriangleAlert } from 'lucide-react';
+import { Check, Copy, SendHorizonal, TriangleAlert } from 'lucide-react';
 import { UIDataTypes } from 'ai';
 import Markdown from 'react-markdown';
 import Header from './components/Header';
@@ -36,10 +36,13 @@ const defaultPrompts = [
 ];
 
 export default function Home() {
-	const { messages, sendMessage, status, setMessages, stop, error } =
+	const { messages, sendMessage, status, setMessages, stop, error, regenerate } =
 		useChat<myUIMessage>();
+	const isLoading = status === 'submitted' || status === 'streaming';
 	const [inputMsg, setInputMsg] = useState('');
 	const bottomRef = useRef<HTMLDivElement>(null);
+	const [copiedId, setCopiedId] = useState<string | null>(null);
+	const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
 		bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -59,6 +62,19 @@ export default function Home() {
 		setMessages([]);
 		setInputMsg('');
 	};
+
+	const handleCopy = (id: string, text: string) => {
+		setCopiedId(id);
+		navigator.clipboard.writeText(text);
+
+		if (copyTimeoutRef.current) {
+			clearTimeout(copyTimeoutRef.current);
+		}
+
+		copyTimeoutRef.current = setTimeout(() => {
+			setCopiedId(null);
+		}, 1000);
+	}
 
 	return (
 		<div className="flex">
@@ -92,6 +108,10 @@ export default function Home() {
 							const isDoneStreaming = msgIndex < messages.length - 1 || status === 'ready';
 							let followUps: string[] | undefined = [];
 
+							const hasSuccessfulOrPendingTool = message.parts.some((p) =>
+								p.type.startsWith('tool-') && 'state' in p &&(p.state === 'output-available' || p.state === 'input-streaming' || p.state === 'input-available')
+							);
+
 							return <React.Fragment key={`${message.id}-${msgIndex}`}>{message.parts.map((part, index) => {
 
 								switch (part.type) {
@@ -99,8 +119,22 @@ export default function Home() {
 										return (
 											<div key={`${message.id}-${index}-${index}`}>
 												{message.role === 'user' ? (
-													<div className="ml-auto max-w-md bg-blue-600 text-white rounded-br-sm px-4 py-3 p-2 rounded-2xl w-fit">
-														{part.text}
+													<div className="group ml-auto flex items-center gap-2 w-fit">
+														{copiedId ? (
+															<Check
+																aria-label="Copied Prompt"
+																className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+															/>
+														) : (
+															<Copy
+																aria-label="Copy Prompt"
+																className="opacity-0 cursor-pointer focus-visible:opacity-100 group-hover:opacity-100"
+																onClick={() => handleCopy(message.id, part.text)}
+															/>
+														)}
+														<div className="ml-auto max-w-md bg-blue-600 text-white rounded-br-sm px-4 py-3 p-2 rounded-2xl w-fit">
+															{part.text}
+														</div>
 													</div>
 												) : (
 													<div className="mr-auto max-w-2xl bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-sm px-4 py-3 rounded-2xl w-fit">
@@ -167,7 +201,7 @@ export default function Home() {
 													</div>
 												);
 											case 'output-error':
-												console.log(part);
+												if (isDoneStreaming && hasSuccessfulOrPendingTool) return null;
 												return (
 													<div
 														key={`${message.id}-${index}-${index}`}
@@ -200,7 +234,7 @@ export default function Home() {
 													</div>
 												);
 											case 'output-error':
-												console.log(part);
+												if (isDoneStreaming && hasSuccessfulOrPendingTool) return null;
 												return (
 													<div
 														key={`${message.id}-${index}-${index}`}
@@ -232,7 +266,7 @@ export default function Home() {
 													</div>
 												);
 											case 'output-error':
-												console.log(part);
+												if (isDoneStreaming && hasSuccessfulOrPendingTool) return null;
 												return (
 													<div
 														key={`${message.id}-${index}-${index}`}
@@ -287,6 +321,14 @@ export default function Home() {
 									</details>
 								)}
 							</div>
+							<button
+								type="button"
+								disabled={isLoading}
+								onClick={() => regenerate()}
+								className="bg-blue-600/20 border border-blue-600/50 px-5 py-2 rounded-md cursor-pointer hover:bg-blue-700/40 disabled:opacity-50 disabled:cursor-not-allowed"
+							>
+								{isLoading ? 'Retrying...' : 'Retry'}
+							</button>
 						</div>
 					</div>
 				)}
